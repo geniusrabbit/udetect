@@ -2,7 +2,8 @@ package udetect
 
 // Device base information structure
 type Device struct {
-	ID         uint       `json:"id,omitempty"`             // Device ID
+	ID         uint       `json:"id,omitempty"`             // Device model ID (catalog type_device_model)
+	SeriesID   uint       `json:"sid,omitempty"`            // Root model of ID's series; 0 when ID is a root
 	Make       string     `json:"make,omitempty"`           // Device make
 	Model      string     `json:"model,omitempty"`          // Device model
 	OS         *OS        `json:"os,omitempty"`             // Device OS
@@ -24,6 +25,7 @@ var DeviceDefault = Device{Browser: &BrowserDefault, OS: &OSDefault}
 func (d *Device) Clone() *Device {
 	return &Device{
 		ID:         d.ID,
+		SeriesID:   d.SeriesID,
 		Make:       d.Make,
 		Model:      d.Model,
 		OS:         d.OS.Clone(),

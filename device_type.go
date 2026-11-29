@@ -99,3 +99,9 @@ func parseDeviceType(name string) (DeviceType, error) {
 	}
 	return DeviceType(n), nil
 }
+
+// ParseDeviceType parses a device type name ("phone", "tablet", ...) or an
+// OpenRTB number. An empty name is unknown.
+func ParseDeviceType(name string) (DeviceType, error) {
+	return parseDeviceType(name)
+}

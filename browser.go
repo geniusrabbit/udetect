@@ -13,6 +13,7 @@ type Browser struct {
 	AdBlock         int8           `json:"ab,omitempty"`   // "1": AdBlock is ON
 	PrivateBrowsing int8           `json:"pb,omitempty"`   // "1": Private Browsing mode ON
 	IsRobot         int8           `json:"rb,omitempty"`
+	IsWebView       int8           `json:"wv,omitempty"`    // "1": in-app WebView, not a standalone browser
 	JS              int8           `json:"js,omitempty"`    //
 	UA              string         `json:"ua,omitempty"`    // User agent
 	Ref             string         `json:"r,omitempty"`     // Referer
@@ -45,6 +46,7 @@ func (b *Browser) Clone() *Browser {
 		AdBlock:         b.AdBlock,
 		PrivateBrowsing: b.PrivateBrowsing,
 		IsRobot:         b.IsRobot,
+		IsWebView:       b.IsWebView,
 		JS:              b.JS,
 		UA:              b.UA,
 		Ref:             b.Ref,

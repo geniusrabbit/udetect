@@ -32,6 +32,8 @@ type Request struct {
 	Width           int            `json:"w,omitempty"`     // Window in pixels
 	Height          int            `json:"h,omitempty"`     // Window in pixels
 	Extensions      []Extension    `json:"extensions,omitempty"`
+	// ClientHints are optional structured UA hints (Sec-CH-UA*, OpenRTB sua)
+	ClientHints *ClientHints `json:"ch,omitempty"`
 }
 
 // Response object

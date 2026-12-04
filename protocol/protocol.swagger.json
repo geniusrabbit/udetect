@@ -4,6 +4,11 @@
     "title": "protocol/protocol.proto",
     "version": "version not set"
   },
+  "tags": [
+    {
+      "name": "Detector"
+    }
+  ],
   "consumes": [
     "application/json"
   ],
@@ -24,14 +29,14 @@
           "default": {
             "description": "An unexpected error response.",
             "schema": {
-              "$ref": "#/definitions/runtimeError"
+              "$ref": "#/definitions/rpcStatus"
             }
           }
         },
         "parameters": [
           {
             "name": "udid",
-            "description": "Advertiser Device ID (IDFA, AAID), Identifier for Advertising (IFA).",
+            "description": "Advertiser Device ID (IDFA, AAID), Identifier for Advertising (IFA)",
             "in": "query",
             "required": false,
             "type": "string"
@@ -93,7 +98,7 @@
             "type": "boolean"
           },
           {
-            "name": "private_browsing",
+            "name": "privateBrowsing",
             "in": "query",
             "required": false,
             "type": "boolean"
@@ -115,13 +120,13 @@
             "collectionFormat": "multi"
           },
           {
-            "name": "primary_language",
+            "name": "primaryLanguage",
             "in": "query",
             "required": false,
             "type": "string"
           },
           {
-            "name": "flash_ver",
+            "name": "flashVer",
             "in": "query",
             "required": false,
             "type": "string"
@@ -157,7 +162,7 @@
           "default": {
             "description": "An unexpected error response.",
             "schema": {
-              "$ref": "#/definitions/runtimeError"
+              "$ref": "#/definitions/rpcStatus"
             }
           }
         },
@@ -181,21 +186,15 @@
     "protobufAny": {
       "type": "object",
       "properties": {
-        "type_url": {
+        "@type": {
           "type": "string"
-        },
-        "value": {
-          "type": "string",
-          "format": "byte"
         }
-      }
+      },
+      "additionalProperties": true
     },
-    "runtimeError": {
+    "rpcStatus": {
       "type": "object",
       "properties": {
-        "error": {
-          "type": "string"
-        },
         "code": {
           "type": "integer",
           "format": "int32"
@@ -206,6 +205,7 @@
         "details": {
           "type": "array",
           "items": {
+            "type": "object",
             "$ref": "#/definitions/protobufAny"
           }
         }
@@ -226,7 +226,7 @@
           "type": "string",
           "description": "Indicates the version or subversion of the browser."
         },
-        "is_robot": {
+        "isRobot": {
           "type": "integer",
           "format": "int32",
           "title": "Is browser UA was detected as robot"
@@ -308,7 +308,7 @@
           "format": "int32",
           "title": "Screen size as pixels per linear inch.\n((ScreenPixelsWidth / ScreenInchesWidth) + (ScreenPixelsHeight / ScreenInchesHeight)) / 2"
         },
-        "px_ratio": {
+        "pxRatio": {
           "type": "number",
           "format": "float",
           "description": "The ratio of physical pixels to device independent pixels."
@@ -333,7 +333,8 @@
         "Watch",
         "Glasses"
       ],
-      "default": "Undefined"
+      "default": "Undefined",
+      "description": "- Mobile: Mobile/Tablet\n - PC: Personal Computer\n - TV: Connected TV\n - Phone: SmartPhone, SmallScreen\n - Connected: Console, EReader, SmartWatch\n - SetTopBox: MediaHub\n - Watch: SmartWatch\n - Glasses: SmartGlasses"
     },
     "udetectGeoLocation": {
       "type": "object",
@@ -377,7 +378,7 @@
         "zip": {
           "type": "string"
         },
-        "utc_offset": {
+        "utcOffset": {
           "type": "integer",
           "format": "int32",
           "title": "Local time as the number +/- of minutes from UTC"
@@ -435,7 +436,7 @@
         "adblock": {
           "type": "boolean"
         },
-        "private_browsing": {
+        "privateBrowsing": {
           "type": "boolean"
         },
         "js": {
@@ -447,10 +448,10 @@
             "type": "string"
           }
         },
-        "primary_language": {
+        "primaryLanguage": {
           "type": "string"
         },
-        "flash_ver": {
+        "flashVer": {
           "type": "string"
         },
         "width": {
@@ -504,12 +505,12 @@
           "type": "string",
           "title": "Fingerprint of the"
         },
-        "age_start": {
+        "ageStart": {
           "type": "integer",
           "format": "int32",
           "title": "Minimal possible age of the user"
         },
-        "age_end": {
+        "ageEnd": {
           "type": "integer",
           "format": "int32",
           "title": "Maximal possible age of the user"

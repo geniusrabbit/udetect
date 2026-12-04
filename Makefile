@@ -48,18 +48,18 @@ buf-generate: ## Not use
 
 .PHONY: build-proto
 build-proto: ## Build protocol objects from protobuf defenition
-	# go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-grpc-gateway@latest
-	# go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-swagger@latest
-	# go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-openapiv2@latest
-	# go install github.com/golang/protobuf/protoc-gen-go@latest
-	# go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
+	# Generator versions match go.mod:
+	# go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
+	# go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.5.1
+	# go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-grpc-gateway@v2.33.0
+	# go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-openapiv2@v2.33.0
 	protoc -I. \
 		-Isubmodules/googleapis \
 		--go_out . --go_opt paths=source_relative \
 		--go-grpc_out . --go-grpc_opt paths=source_relative \
 		--grpc-gateway_out . --grpc-gateway_opt paths=source_relative \
 		--grpc-gateway_opt logtostderr=true \
-		--swagger_out=logtostderr=true:. \
+		--openapiv2_out . --openapiv2_opt logtostderr=true \
 		protocol/*.proto
 
 .PHONY: init-submodules

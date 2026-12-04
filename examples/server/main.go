@@ -15,6 +15,7 @@ import (
 	"github.com/geniusrabbit/udetect/examples/server/context/config"
 	"github.com/geniusrabbit/udetect/examples/server/context/ctxlogger"
 	"github.com/geniusrabbit/udetect/examples/server/grpcserver"
+	"github.com/geniusrabbit/udetect/server"
 )
 
 var (
@@ -56,7 +57,7 @@ func main() {
 		Logger:         loggerObj,
 		CertFile:       conf.Server.GRPC.CertFile,
 		KeyFile:        conf.Server.GRPC.KeyFile,
-		Detector:       &api.Detector{},
+		Detector:       server.New(&api.Detector{}),
 	}
 
 	if conf.Server.GRPC.Listen != "" {

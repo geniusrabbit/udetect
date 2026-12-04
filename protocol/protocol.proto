@@ -30,6 +30,7 @@ enum DeviceType {
   SetTopBox = 7; // MediaHub
   Watch     = 8; // SmartWatch
   Glasses   = 9; // SmartGlasses
+  OOH       = 10; // Out of home: billboards, kiosks
 }
 
 message UUID {
@@ -72,6 +73,9 @@ message OS {
 
   // Indicates the version or subversion of the software platform.
   string      version = 3;
+
+  // Catalog row of the OS version (0 when unknown)
+  uint64      version_id = 4;
 }
 
 message Browser {
@@ -85,6 +89,12 @@ message Browser {
 
   // Is browser UA was detected as robot
   int32       is_robot = 4;
+
+  // Catalog row of the browser version (0 when unknown)
+  uint64      version_id = 5;
+
+  // 1 when the request comes from an in-app WebView
+  int32       is_webview = 6;
 }
 
 message Device {
@@ -135,6 +145,9 @@ message Device {
   
   // Hardware version of the device (e.g., "5S" for iPhone 5S).
 	string      hwver = 12;
+
+  // Catalog root of the device model series (0 when the model is a root)
+  uint64      series_id = 13;
 }
 
 message GeoLocation {
@@ -169,6 +182,28 @@ message GeoLocation {
   int32       utc_offset = 11;
 }
 
+// BrandVersion is one entry of a brand list (Sec-CH-UA,
+// Sec-CH-UA-Full-Version-List, OpenRTB device.sua.browsers).
+message BrandVersion {
+  string brand   = 1;
+  string version = 2; // dotted version, e.g. "131" or "131.0.6778.86"
+}
+
+// ClientHints are the User-Agent Client Hints of the request (Sec-CH-UA*
+// headers, OpenRTB device.sua, or SDK device fields). They are not frozen
+// like the UA string, so a detector prefers them where they are set.
+message ClientHints {
+  repeated BrandVersion brands           = 1;
+  string                platform         = 2;
+  string                platform_version = 3;
+  // Sec-CH-UA-Mobile; unset when unknown
+  optional bool         mobile           = 4;
+  string                model            = 5;
+  string                make             = 6;
+  string                arch             = 7;
+  string                bitness          = 8;
+}
+
 message Request {
   // Advertiser Device ID (IDFA, AAID), Identifier for Advertising (IFA)
   string  udid              = 1;
@@ -189,6 +224,7 @@ message Request {
   int32   width             = 16;
   int32   height            = 17;
   reserved 18;
+  ClientHints client_hints  = 19;
 }
 
 message Response {

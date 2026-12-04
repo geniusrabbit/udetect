@@ -14,12 +14,32 @@ no very sensitive for security reasons information about user person.
 > In the package, you will find the *proto3* protocol description and prepared version for Golang and build script.
 > You can use this protocol definitions to create your own user information service.
 
+## Client and server
+
+`udetect.Client` calls a remote detector over a `Transport` (`transport/grpc`, `transport/http`). On the other side,
+`server.New(detector)` turns any detector into the `Detector` service. A detector is anything with
+`Detect(ctx, *udetect.Request) (*udetect.Response, error)`, for example adcorelib `personification/simple.SimpleClient`.
+
+```go
+srv := grpc.NewServer()
+protocol.RegisterDetectorServer(srv, server.New(detector))
+```
+
+Both sides convert with `RequestToProto` / `RequestFromProto` and `ResponseToProto` / `ResponseFromProto`. User-Agent
+Client Hints, catalog version IDs (`OS.version_id`, `Browser.version_id`), the device series (`Device.series_id`) and
+the WebView flag cross the wire, so a remote detector gives the same result as one running in process.
+`server/roundtrip_test.go` checks it over gRPC.
+
+Regenerate the protocol with `make build-proto`; the Makefile lists the generator versions.
+
 ## TODO
 
 * [ ] Add docker client example
 * [x] Add minimal implementation of detector server
 * [x] Provide minimal realisation with geo and device detection without user information
-* [x] Add support UUID converter## License
+* [x] Add support UUID converter
+
+## License
 
 [LICENSE](LICENSE)
 

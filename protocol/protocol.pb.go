@@ -95,25 +95,27 @@ const (
 	DeviceType_TV        DeviceType = 3 // Connected TV
 	DeviceType_Phone     DeviceType = 4 // SmartPhone, SmallScreen
 	DeviceType_Tablet    DeviceType = 5
-	DeviceType_Connected DeviceType = 6 // Console, EReader, SmartWatch
-	DeviceType_SetTopBox DeviceType = 7 // MediaHub
-	DeviceType_Watch     DeviceType = 8 // SmartWatch
-	DeviceType_Glasses   DeviceType = 9 // SmartGlasses
+	DeviceType_Connected DeviceType = 6  // Console, EReader, SmartWatch
+	DeviceType_SetTopBox DeviceType = 7  // MediaHub
+	DeviceType_Watch     DeviceType = 8  // SmartWatch
+	DeviceType_Glasses   DeviceType = 9  // SmartGlasses
+	DeviceType_OOH       DeviceType = 10 // Out of home: billboards, kiosks
 )
 
 // Enum value maps for DeviceType.
 var (
 	DeviceType_name = map[int32]string{
-		0: "Undefined",
-		1: "Mobile",
-		2: "PC",
-		3: "TV",
-		4: "Phone",
-		5: "Tablet",
-		6: "Connected",
-		7: "SetTopBox",
-		8: "Watch",
-		9: "Glasses",
+		0:  "Undefined",
+		1:  "Mobile",
+		2:  "PC",
+		3:  "TV",
+		4:  "Phone",
+		5:  "Tablet",
+		6:  "Connected",
+		7:  "SetTopBox",
+		8:  "Watch",
+		9:  "Glasses",
+		10: "OOH",
 	}
 	DeviceType_value = map[string]int32{
 		"Undefined": 0,
@@ -126,6 +128,7 @@ var (
 		"SetTopBox": 7,
 		"Watch":     8,
 		"Glasses":   9,
+		"OOH":       10,
 	}
 )
 
@@ -356,7 +359,9 @@ type OS struct {
 	// Name of the OS; like MacOS, Linux, Unix, etc.
 	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	// Indicates the version or subversion of the software platform.
-	Version       string `protobuf:"bytes,3,opt,name=version,proto3" json:"version,omitempty"`
+	Version string `protobuf:"bytes,3,opt,name=version,proto3" json:"version,omitempty"`
+	// Catalog row of the OS version (0 when unknown)
+	VersionId     uint64 `protobuf:"varint,4,opt,name=version_id,json=versionId,proto3" json:"version_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -412,6 +417,13 @@ func (x *OS) GetVersion() string {
 	return ""
 }
 
+func (x *OS) GetVersionId() uint64 {
+	if x != nil {
+		return x.VersionId
+	}
+	return 0
+}
+
 type Browser struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Id    uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -420,7 +432,11 @@ type Browser struct {
 	// Indicates the version or subversion of the browser.
 	Version string `protobuf:"bytes,3,opt,name=version,proto3" json:"version,omitempty"`
 	// Is browser UA was detected as robot
-	IsRobot       int32 `protobuf:"varint,4,opt,name=is_robot,json=isRobot,proto3" json:"is_robot,omitempty"`
+	IsRobot int32 `protobuf:"varint,4,opt,name=is_robot,json=isRobot,proto3" json:"is_robot,omitempty"`
+	// Catalog row of the browser version (0 when unknown)
+	VersionId uint64 `protobuf:"varint,5,opt,name=version_id,json=versionId,proto3" json:"version_id,omitempty"`
+	// 1 when the request comes from an in-app WebView
+	IsWebview     int32 `protobuf:"varint,6,opt,name=is_webview,json=isWebview,proto3" json:"is_webview,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -483,6 +499,20 @@ func (x *Browser) GetIsRobot() int32 {
 	return 0
 }
 
+func (x *Browser) GetVersionId() uint64 {
+	if x != nil {
+		return x.VersionId
+	}
+	return 0
+}
+
+func (x *Browser) GetIsWebview() int32 {
+	if x != nil {
+		return x.IsWebview
+	}
+	return 0
+}
+
 type Device struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Id    uint64                 `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -520,7 +550,9 @@ type Device struct {
 	// The ratio of physical pixels to device independent pixels.
 	PxRatio float32 `protobuf:"fixed32,11,opt,name=px_ratio,json=pxRatio,proto3" json:"px_ratio,omitempty"`
 	// Hardware version of the device (e.g., "5S" for iPhone 5S).
-	Hwver         string `protobuf:"bytes,12,opt,name=hwver,proto3" json:"hwver,omitempty"`
+	Hwver string `protobuf:"bytes,12,opt,name=hwver,proto3" json:"hwver,omitempty"`
+	// Catalog root of the device model series (0 when the model is a root)
+	SeriesId      uint64 `protobuf:"varint,13,opt,name=series_id,json=seriesId,proto3" json:"series_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -637,6 +669,13 @@ func (x *Device) GetHwver() string {
 		return x.Hwver
 	}
 	return ""
+}
+
+func (x *Device) GetSeriesId() uint64 {
+	if x != nil {
+		return x.SeriesId
+	}
+	return 0
 }
 
 type GeoLocation struct {
@@ -771,33 +810,192 @@ func (x *GeoLocation) GetUtcOffset() int32 {
 	return 0
 }
 
+// BrandVersion is one entry of a brand list (Sec-CH-UA,
+// Sec-CH-UA-Full-Version-List, OpenRTB device.sua.browsers).
+type BrandVersion struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Brand         string                 `protobuf:"bytes,1,opt,name=brand,proto3" json:"brand,omitempty"`
+	Version       string                 `protobuf:"bytes,2,opt,name=version,proto3" json:"version,omitempty"` // dotted version, e.g. "131" or "131.0.6778.86"
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BrandVersion) Reset() {
+	*x = BrandVersion{}
+	mi := &file_protocol_protocol_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BrandVersion) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BrandVersion) ProtoMessage() {}
+
+func (x *BrandVersion) ProtoReflect() protoreflect.Message {
+	mi := &file_protocol_protocol_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BrandVersion.ProtoReflect.Descriptor instead.
+func (*BrandVersion) Descriptor() ([]byte, []int) {
+	return file_protocol_protocol_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *BrandVersion) GetBrand() string {
+	if x != nil {
+		return x.Brand
+	}
+	return ""
+}
+
+func (x *BrandVersion) GetVersion() string {
+	if x != nil {
+		return x.Version
+	}
+	return ""
+}
+
+// ClientHints are the User-Agent Client Hints of the request (Sec-CH-UA*
+// headers, OpenRTB device.sua, or SDK device fields). They are not frozen
+// like the UA string, so a detector prefers them where they are set.
+type ClientHints struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	Brands          []*BrandVersion        `protobuf:"bytes,1,rep,name=brands,proto3" json:"brands,omitempty"`
+	Platform        string                 `protobuf:"bytes,2,opt,name=platform,proto3" json:"platform,omitempty"`
+	PlatformVersion string                 `protobuf:"bytes,3,opt,name=platform_version,json=platformVersion,proto3" json:"platform_version,omitempty"`
+	// Sec-CH-UA-Mobile; unset when unknown
+	Mobile        *bool  `protobuf:"varint,4,opt,name=mobile,proto3,oneof" json:"mobile,omitempty"`
+	Model         string `protobuf:"bytes,5,opt,name=model,proto3" json:"model,omitempty"`
+	Make          string `protobuf:"bytes,6,opt,name=make,proto3" json:"make,omitempty"`
+	Arch          string `protobuf:"bytes,7,opt,name=arch,proto3" json:"arch,omitempty"`
+	Bitness       string `protobuf:"bytes,8,opt,name=bitness,proto3" json:"bitness,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClientHints) Reset() {
+	*x = ClientHints{}
+	mi := &file_protocol_protocol_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClientHints) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClientHints) ProtoMessage() {}
+
+func (x *ClientHints) ProtoReflect() protoreflect.Message {
+	mi := &file_protocol_protocol_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClientHints.ProtoReflect.Descriptor instead.
+func (*ClientHints) Descriptor() ([]byte, []int) {
+	return file_protocol_protocol_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *ClientHints) GetBrands() []*BrandVersion {
+	if x != nil {
+		return x.Brands
+	}
+	return nil
+}
+
+func (x *ClientHints) GetPlatform() string {
+	if x != nil {
+		return x.Platform
+	}
+	return ""
+}
+
+func (x *ClientHints) GetPlatformVersion() string {
+	if x != nil {
+		return x.PlatformVersion
+	}
+	return ""
+}
+
+func (x *ClientHints) GetMobile() bool {
+	if x != nil && x.Mobile != nil {
+		return *x.Mobile
+	}
+	return false
+}
+
+func (x *ClientHints) GetModel() string {
+	if x != nil {
+		return x.Model
+	}
+	return ""
+}
+
+func (x *ClientHints) GetMake() string {
+	if x != nil {
+		return x.Make
+	}
+	return ""
+}
+
+func (x *ClientHints) GetArch() string {
+	if x != nil {
+		return x.Arch
+	}
+	return ""
+}
+
+func (x *ClientHints) GetBitness() string {
+	if x != nil {
+		return x.Bitness
+	}
+	return ""
+}
+
 type Request struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Advertiser Device ID (IDFA, AAID), Identifier for Advertising (IFA)
-	Udid            string   `protobuf:"bytes,1,opt,name=udid,proto3" json:"udid,omitempty"`
-	Uid             *UUID    `protobuf:"bytes,2,opt,name=uid,proto3" json:"uid,omitempty"`
-	Sessid          *UUID    `protobuf:"bytes,3,opt,name=sessid,proto3" json:"sessid,omitempty"`
-	Ip              string   `protobuf:"bytes,4,opt,name=ip,proto3" json:"ip,omitempty"`
-	Ua              string   `protobuf:"bytes,5,opt,name=ua,proto3" json:"ua,omitempty"`
-	Url             string   `protobuf:"bytes,6,opt,name=url,proto3" json:"url,omitempty"`
-	Ref             string   `protobuf:"bytes,7,opt,name=ref,proto3" json:"ref,omitempty"`
-	DNT             bool     `protobuf:"varint,8,opt,name=DNT,proto3" json:"DNT,omitempty"`
-	LMT             bool     `protobuf:"varint,9,opt,name=LMT,proto3" json:"LMT,omitempty"`
-	Adblock         bool     `protobuf:"varint,10,opt,name=adblock,proto3" json:"adblock,omitempty"`
-	PrivateBrowsing bool     `protobuf:"varint,11,opt,name=private_browsing,json=privateBrowsing,proto3" json:"private_browsing,omitempty"`
-	Js              bool     `protobuf:"varint,12,opt,name=js,proto3" json:"js,omitempty"`
-	Languages       []string `protobuf:"bytes,13,rep,name=languages,proto3" json:"languages,omitempty"`
-	PrimaryLanguage string   `protobuf:"bytes,14,opt,name=primary_language,json=primaryLanguage,proto3" json:"primary_language,omitempty"`
-	FlashVer        string   `protobuf:"bytes,15,opt,name=flash_ver,json=flashVer,proto3" json:"flash_ver,omitempty"`
-	Width           int32    `protobuf:"varint,16,opt,name=width,proto3" json:"width,omitempty"`
-	Height          int32    `protobuf:"varint,17,opt,name=height,proto3" json:"height,omitempty"`
+	Udid            string       `protobuf:"bytes,1,opt,name=udid,proto3" json:"udid,omitempty"`
+	Uid             *UUID        `protobuf:"bytes,2,opt,name=uid,proto3" json:"uid,omitempty"`
+	Sessid          *UUID        `protobuf:"bytes,3,opt,name=sessid,proto3" json:"sessid,omitempty"`
+	Ip              string       `protobuf:"bytes,4,opt,name=ip,proto3" json:"ip,omitempty"`
+	Ua              string       `protobuf:"bytes,5,opt,name=ua,proto3" json:"ua,omitempty"`
+	Url             string       `protobuf:"bytes,6,opt,name=url,proto3" json:"url,omitempty"`
+	Ref             string       `protobuf:"bytes,7,opt,name=ref,proto3" json:"ref,omitempty"`
+	DNT             bool         `protobuf:"varint,8,opt,name=DNT,proto3" json:"DNT,omitempty"`
+	LMT             bool         `protobuf:"varint,9,opt,name=LMT,proto3" json:"LMT,omitempty"`
+	Adblock         bool         `protobuf:"varint,10,opt,name=adblock,proto3" json:"adblock,omitempty"`
+	PrivateBrowsing bool         `protobuf:"varint,11,opt,name=private_browsing,json=privateBrowsing,proto3" json:"private_browsing,omitempty"`
+	Js              bool         `protobuf:"varint,12,opt,name=js,proto3" json:"js,omitempty"`
+	Languages       []string     `protobuf:"bytes,13,rep,name=languages,proto3" json:"languages,omitempty"`
+	PrimaryLanguage string       `protobuf:"bytes,14,opt,name=primary_language,json=primaryLanguage,proto3" json:"primary_language,omitempty"`
+	FlashVer        string       `protobuf:"bytes,15,opt,name=flash_ver,json=flashVer,proto3" json:"flash_ver,omitempty"`
+	Width           int32        `protobuf:"varint,16,opt,name=width,proto3" json:"width,omitempty"`
+	Height          int32        `protobuf:"varint,17,opt,name=height,proto3" json:"height,omitempty"`
+	ClientHints     *ClientHints `protobuf:"bytes,19,opt,name=client_hints,json=clientHints,proto3" json:"client_hints,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
 
 func (x *Request) Reset() {
 	*x = Request{}
-	mi := &file_protocol_protocol_proto_msgTypes[7]
+	mi := &file_protocol_protocol_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -809,7 +1007,7 @@ func (x *Request) String() string {
 func (*Request) ProtoMessage() {}
 
 func (x *Request) ProtoReflect() protoreflect.Message {
-	mi := &file_protocol_protocol_proto_msgTypes[7]
+	mi := &file_protocol_protocol_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -822,7 +1020,7 @@ func (x *Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Request.ProtoReflect.Descriptor instead.
 func (*Request) Descriptor() ([]byte, []int) {
-	return file_protocol_protocol_proto_rawDescGZIP(), []int{7}
+	return file_protocol_protocol_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *Request) GetUdid() string {
@@ -944,6 +1142,13 @@ func (x *Request) GetHeight() int32 {
 	return 0
 }
 
+func (x *Request) GetClientHints() *ClientHints {
+	if x != nil {
+		return x.ClientHints
+	}
+	return nil
+}
+
 type Response struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// User person information which might be detected
@@ -958,7 +1163,7 @@ type Response struct {
 
 func (x *Response) Reset() {
 	*x = Response{}
-	mi := &file_protocol_protocol_proto_msgTypes[8]
+	mi := &file_protocol_protocol_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -970,7 +1175,7 @@ func (x *Response) String() string {
 func (*Response) ProtoMessage() {}
 
 func (x *Response) ProtoReflect() protoreflect.Message {
-	mi := &file_protocol_protocol_proto_msgTypes[8]
+	mi := &file_protocol_protocol_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -983,7 +1188,7 @@ func (x *Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Response.ProtoReflect.Descriptor instead.
 func (*Response) Descriptor() ([]byte, []int) {
-	return file_protocol_protocol_proto_rawDescGZIP(), []int{8}
+	return file_protocol_protocol_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *Response) GetUser() *User {
@@ -1026,16 +1231,22 @@ const file_protocol_protocol_proto_rawDesc = "" +
 	"\aage_end\x18\x05 \x01(\x05R\x06ageEnd\x12\x1a\n" +
 	"\bkeywords\x18\x06 \x03(\tR\bkeywordsJ\x04\b\a\x10\bJ\x04\b\b\x10\tJ\x04\b\t\x10\n" +
 	"J\x04\b\n" +
-	"\x10\v\"B\n" +
+	"\x10\v\"a\n" +
 	"\x02OS\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x18\n" +
-	"\aversion\x18\x03 \x01(\tR\aversion\"b\n" +
+	"\aversion\x18\x03 \x01(\tR\aversion\x12\x1d\n" +
+	"\n" +
+	"version_id\x18\x04 \x01(\x04R\tversionId\"\xa0\x01\n" +
 	"\aBrowser\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x18\n" +
 	"\aversion\x18\x03 \x01(\tR\aversion\x12\x19\n" +
-	"\bis_robot\x18\x04 \x01(\x05R\aisRobot\"\xec\x02\n" +
+	"\bis_robot\x18\x04 \x01(\x05R\aisRobot\x12\x1d\n" +
+	"\n" +
+	"version_id\x18\x05 \x01(\x04R\tversionId\x12\x1d\n" +
+	"\n" +
+	"is_webview\x18\x06 \x01(\x05R\tisWebview\"\x89\x03\n" +
 	"\x06Device\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x12\n" +
 	"\x04make\x18\x02 \x01(\tR\x04make\x12\x14\n" +
@@ -1051,7 +1262,8 @@ const file_protocol_protocol_proto_rawDesc = "" +
 	"\x03ppi\x18\n" +
 	" \x01(\x05R\x03ppi\x12\x19\n" +
 	"\bpx_ratio\x18\v \x01(\x02R\apxRatio\x12\x14\n" +
-	"\x05hwver\x18\f \x01(\tR\x05hwver\"\xa0\x02\n" +
+	"\x05hwver\x18\f \x01(\tR\x05hwver\x12\x1b\n" +
+	"\tseries_id\x18\r \x01(\x04R\bseriesId\"\xa0\x02\n" +
 	"\vGeoLocation\x12\x0e\n" +
 	"\x02ip\x18\x01 \x01(\tR\x02ip\x12*\n" +
 	"\acarrier\x18\x02 \x01(\v2\x10.udetect.CarrierR\acarrier\x12\x10\n" +
@@ -1065,7 +1277,20 @@ const file_protocol_protocol_proto_rawDesc = "" +
 	"\x03zip\x18\n" +
 	" \x01(\tR\x03zip\x12\x1d\n" +
 	"\n" +
-	"utc_offset\x18\v \x01(\x05R\tutcOffset\"\xbc\x03\n" +
+	"utc_offset\x18\v \x01(\x05R\tutcOffset\">\n" +
+	"\fBrandVersion\x12\x14\n" +
+	"\x05brand\x18\x01 \x01(\tR\x05brand\x12\x18\n" +
+	"\aversion\x18\x02 \x01(\tR\aversion\"\x83\x02\n" +
+	"\vClientHints\x12-\n" +
+	"\x06brands\x18\x01 \x03(\v2\x15.udetect.BrandVersionR\x06brands\x12\x1a\n" +
+	"\bplatform\x18\x02 \x01(\tR\bplatform\x12)\n" +
+	"\x10platform_version\x18\x03 \x01(\tR\x0fplatformVersion\x12\x1b\n" +
+	"\x06mobile\x18\x04 \x01(\bH\x00R\x06mobile\x88\x01\x01\x12\x14\n" +
+	"\x05model\x18\x05 \x01(\tR\x05model\x12\x12\n" +
+	"\x04make\x18\x06 \x01(\tR\x04make\x12\x12\n" +
+	"\x04arch\x18\a \x01(\tR\x04arch\x12\x18\n" +
+	"\abitness\x18\b \x01(\tR\abitnessB\t\n" +
+	"\a_mobile\"\xf5\x03\n" +
 	"\aRequest\x12\x12\n" +
 	"\x04udid\x18\x01 \x01(\tR\x04udid\x12\x1f\n" +
 	"\x03uid\x18\x02 \x01(\v2\r.udetect.UUIDR\x03uid\x12%\n" +
@@ -1084,7 +1309,8 @@ const file_protocol_protocol_proto_rawDesc = "" +
 	"\x10primary_language\x18\x0e \x01(\tR\x0fprimaryLanguage\x12\x1b\n" +
 	"\tflash_ver\x18\x0f \x01(\tR\bflashVer\x12\x14\n" +
 	"\x05width\x18\x10 \x01(\x05R\x05width\x12\x16\n" +
-	"\x06height\x18\x11 \x01(\x05R\x06heightJ\x04\b\x12\x10\x13\"~\n" +
+	"\x06height\x18\x11 \x01(\x05R\x06height\x127\n" +
+	"\fclient_hints\x18\x13 \x01(\v2\x14.udetect.ClientHintsR\vclientHintsJ\x04\b\x12\x10\x13\"~\n" +
 	"\bResponse\x12!\n" +
 	"\x04user\x18\x01 \x01(\v2\r.udetect.UserR\x04user\x12'\n" +
 	"\x06device\x18\x02 \x01(\v2\x0f.udetect.DeviceR\x06device\x12&\n" +
@@ -1101,7 +1327,7 @@ const file_protocol_protocol_proto_rawDesc = "" +
 	"\n" +
 	"\x06Cell4G\x10\x06\x12\n" +
 	"\n" +
-	"\x06Cell5G\x10\a*\x84\x01\n" +
+	"\x06Cell5G\x10\a*\x8d\x01\n" +
 	"\n" +
 	"DeviceType\x12\r\n" +
 	"\tUndefined\x10\x00\x12\n" +
@@ -1115,7 +1341,9 @@ const file_protocol_protocol_proto_rawDesc = "" +
 	"\tConnected\x10\x06\x12\r\n" +
 	"\tSetTopBox\x10\a\x12\t\n" +
 	"\x05Watch\x10\b\x12\v\n" +
-	"\aGlasses\x10\t2^\n" +
+	"\aGlasses\x10\t\x12\a\n" +
+	"\x03OOH\x10\n" +
+	"2^\n" +
 	"\bDetector\x12R\n" +
 	"\x06Detect\x12\x10.udetect.Request\x1a\x11.udetect.Response\"#\x82\xd3\xe4\x93\x02\x1d:\x01*Z\f\x12\n" +
 	"/v1/detect\"\n" +
@@ -1134,19 +1362,21 @@ func file_protocol_protocol_proto_rawDescGZIP() []byte {
 }
 
 var file_protocol_protocol_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_protocol_protocol_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_protocol_protocol_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_protocol_protocol_proto_goTypes = []any{
-	(ConnType)(0),       // 0: udetect.ConnType
-	(DeviceType)(0),     // 1: udetect.DeviceType
-	(*UUID)(nil),        // 2: udetect.UUID
-	(*Carrier)(nil),     // 3: udetect.Carrier
-	(*User)(nil),        // 4: udetect.User
-	(*OS)(nil),          // 5: udetect.OS
-	(*Browser)(nil),     // 6: udetect.Browser
-	(*Device)(nil),      // 7: udetect.Device
-	(*GeoLocation)(nil), // 8: udetect.GeoLocation
-	(*Request)(nil),     // 9: udetect.Request
-	(*Response)(nil),    // 10: udetect.Response
+	(ConnType)(0),        // 0: udetect.ConnType
+	(DeviceType)(0),      // 1: udetect.DeviceType
+	(*UUID)(nil),         // 2: udetect.UUID
+	(*Carrier)(nil),      // 3: udetect.Carrier
+	(*User)(nil),         // 4: udetect.User
+	(*OS)(nil),           // 5: udetect.OS
+	(*Browser)(nil),      // 6: udetect.Browser
+	(*Device)(nil),       // 7: udetect.Device
+	(*GeoLocation)(nil),  // 8: udetect.GeoLocation
+	(*BrandVersion)(nil), // 9: udetect.BrandVersion
+	(*ClientHints)(nil),  // 10: udetect.ClientHints
+	(*Request)(nil),      // 11: udetect.Request
+	(*Response)(nil),     // 12: udetect.Response
 }
 var file_protocol_protocol_proto_depIdxs = []int32{
 	2,  // 0: udetect.User.uuid:type_name -> udetect.UUID
@@ -1156,18 +1386,20 @@ var file_protocol_protocol_proto_depIdxs = []int32{
 	0,  // 4: udetect.Device.connectiontype:type_name -> udetect.ConnType
 	1,  // 5: udetect.Device.devicetype:type_name -> udetect.DeviceType
 	3,  // 6: udetect.GeoLocation.carrier:type_name -> udetect.Carrier
-	2,  // 7: udetect.Request.uid:type_name -> udetect.UUID
-	2,  // 8: udetect.Request.sessid:type_name -> udetect.UUID
-	4,  // 9: udetect.Response.user:type_name -> udetect.User
-	7,  // 10: udetect.Response.device:type_name -> udetect.Device
-	8,  // 11: udetect.Response.geo:type_name -> udetect.GeoLocation
-	9,  // 12: udetect.Detector.Detect:input_type -> udetect.Request
-	10, // 13: udetect.Detector.Detect:output_type -> udetect.Response
-	13, // [13:14] is the sub-list for method output_type
-	12, // [12:13] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	9,  // 7: udetect.ClientHints.brands:type_name -> udetect.BrandVersion
+	2,  // 8: udetect.Request.uid:type_name -> udetect.UUID
+	2,  // 9: udetect.Request.sessid:type_name -> udetect.UUID
+	10, // 10: udetect.Request.client_hints:type_name -> udetect.ClientHints
+	4,  // 11: udetect.Response.user:type_name -> udetect.User
+	7,  // 12: udetect.Response.device:type_name -> udetect.Device
+	8,  // 13: udetect.Response.geo:type_name -> udetect.GeoLocation
+	11, // 14: udetect.Detector.Detect:input_type -> udetect.Request
+	12, // 15: udetect.Detector.Detect:output_type -> udetect.Response
+	15, // [15:16] is the sub-list for method output_type
+	14, // [14:15] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_protocol_protocol_proto_init() }
@@ -1175,13 +1407,14 @@ func file_protocol_protocol_proto_init() {
 	if File_protocol_protocol_proto != nil {
 		return
 	}
+	file_protocol_protocol_proto_msgTypes[8].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_protocol_protocol_proto_rawDesc), len(file_protocol_protocol_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   9,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

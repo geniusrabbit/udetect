@@ -144,6 +144,49 @@
             "required": false,
             "type": "integer",
             "format": "int32"
+          },
+          {
+            "name": "clientHints.platform",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "clientHints.platformVersion",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "clientHints.mobile",
+            "description": "Sec-CH-UA-Mobile; unset when unknown",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "clientHints.model",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "clientHints.make",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "clientHints.arch",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "clientHints.bitness",
+            "in": "query",
+            "required": false,
+            "type": "string"
           }
         ],
         "tags": [
@@ -211,6 +254,19 @@
         }
       }
     },
+    "udetectBrandVersion": {
+      "type": "object",
+      "properties": {
+        "brand": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string",
+          "title": "dotted version, e.g. \"131\" or \"131.0.6778.86\""
+        }
+      },
+      "description": "BrandVersion is one entry of a brand list (Sec-CH-UA,\nSec-CH-UA-Full-Version-List, OpenRTB device.sua.browsers)."
+    },
     "udetectBrowser": {
       "type": "object",
       "properties": {
@@ -230,6 +286,16 @@
           "type": "integer",
           "format": "int32",
           "title": "Is browser UA was detected as robot"
+        },
+        "versionId": {
+          "type": "string",
+          "format": "uint64",
+          "title": "Catalog row of the browser version (0 when unknown)"
+        },
+        "isWebview": {
+          "type": "integer",
+          "format": "int32",
+          "title": "1 when the request comes from an in-app WebView"
         }
       }
     },
@@ -247,6 +313,41 @@
           "type": "string"
         }
       }
+    },
+    "udetectClientHints": {
+      "type": "object",
+      "properties": {
+        "brands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/udetectBrandVersion"
+          }
+        },
+        "platform": {
+          "type": "string"
+        },
+        "platformVersion": {
+          "type": "string"
+        },
+        "mobile": {
+          "type": "boolean",
+          "title": "Sec-CH-UA-Mobile; unset when unknown"
+        },
+        "model": {
+          "type": "string"
+        },
+        "make": {
+          "type": "string"
+        },
+        "arch": {
+          "type": "string"
+        },
+        "bitness": {
+          "type": "string"
+        }
+      },
+      "description": "ClientHints are the User-Agent Client Hints of the request (Sec-CH-UA*\nheaders, OpenRTB device.sua, or SDK device fields). They are not frozen\nlike the UA string, so a detector prefers them where they are set."
     },
     "udetectConnType": {
       "type": "string",
@@ -316,6 +417,11 @@
         "hwver": {
           "type": "string",
           "description": "Hardware version of the device (e.g., \"5S\" for iPhone 5S)."
+        },
+        "seriesId": {
+          "type": "string",
+          "format": "uint64",
+          "title": "Catalog root of the device model series (0 when the model is a root)"
         }
       }
     },
@@ -331,10 +437,11 @@
         "Connected",
         "SetTopBox",
         "Watch",
-        "Glasses"
+        "Glasses",
+        "OOH"
       ],
       "default": "Undefined",
-      "description": "- Mobile: Mobile/Tablet\n - PC: Personal Computer\n - TV: Connected TV\n - Phone: SmartPhone, SmallScreen\n - Connected: Console, EReader, SmartWatch\n - SetTopBox: MediaHub\n - Watch: SmartWatch\n - Glasses: SmartGlasses"
+      "description": "- Mobile: Mobile/Tablet\n - PC: Personal Computer\n - TV: Connected TV\n - Phone: SmartPhone, SmallScreen\n - Connected: Console, EReader, SmartWatch\n - SetTopBox: MediaHub\n - Watch: SmartWatch\n - Glasses: SmartGlasses\n - OOH: Out of home: billboards, kiosks"
     },
     "udetectGeoLocation": {
       "type": "object",
@@ -399,6 +506,11 @@
         "version": {
           "type": "string",
           "description": "Indicates the version or subversion of the software platform."
+        },
+        "versionId": {
+          "type": "string",
+          "format": "uint64",
+          "title": "Catalog row of the OS version (0 when unknown)"
         }
       }
     },
@@ -461,6 +573,9 @@
         "height": {
           "type": "integer",
           "format": "int32"
+        },
+        "clientHints": {
+          "$ref": "#/definitions/udetectClientHints"
         }
       }
     },
